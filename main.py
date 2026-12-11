@@ -20,8 +20,16 @@ Python start included):
 
 import os
 
-INPUT_DIR = "/input"
-OUTPUT_DIR = "/output"
+INPUT_DIR = os.environ.get("MAKEFUN_INPUT_DIR", "/input")
+OUTPUT_DIR = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
+
+
+def find(parent, x):
+    """Root of x with iterative path halving."""
+    while parent[x] != x:
+        parent[x] = parent[parent[x]]
+        x = parent[x]
+    return x
 
 
 def main():
@@ -54,20 +62,14 @@ def main():
         need = n - 1
 
         for w, u, v in edges:
-            # find(u) with path halving, inlined
-            while parent[u] != u:
-                parent[u] = parent[parent[u]]
-                u = parent[u]
-            # find(v) with path halving, inlined
-            while parent[v] != v:
-                parent[v] = parent[parent[v]]
-                v = parent[v]
-            if u != v:
+            ru = find(parent, u)
+            rv = find(parent, v)
+            if ru != rv:
                 # union by size: attach the smaller tree under the larger
-                if size[u] < size[v]:
-                    u, v = v, u
-                parent[v] = u
-                size[u] += size[v]
+                if size[ru] < size[rv]:
+                    ru, rv = rv, ru
+                parent[rv] = ru
+                size[ru] += size[rv]
                 total += w
                 taken += 1
                 if taken == need:
